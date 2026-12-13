@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,"/>
+<title>Crypto Rank Challenge</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08120d;--bg2:#0c1f15;--card:#10261a;--card2:#163322;--line:#234534;--gold:#e3b93c;--gold2:#f5d76e;--green:#2fbf71;--green2:#1f9d5c;--text:#f2f5f0;--muted:#a8b8ad;--red:#e85d5d;--radius:18px}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:"Plus Jakarta Sans","Cairo",system-ui,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#1a3d28 0%,var(--bg) 55%);color:var(--text);min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+[dir="rtl"] body,[dir="rtl"]{font-family:"Cairo","Plus Jakarta Sans",system-ui,sans-serif}
+button,input{font:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 32px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px;letter-spacing:.2px}
+.badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,var(--gold),#9a7b1e);display:grid;place-items:center;font-size:22px;color:#08120d;flex:none}
+.langBtn{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 16px;font-weight:800;min-width:76px}
+.hero{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:22px 18px;text-align:center}
+.hero h1{margin:6px 0 8px;font-size:30px;line-height:1.15}
+.hero p{margin:0;color:var(--muted);line-height:1.6;font-size:15px}
+.coin{font-size:44px}
+.rankCard{margin-top:14px;background:#0a1a11;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.rankCard b{display:block;font-size:17px;color:var(--gold2)}
+.rankCard span{font-size:12px;color:var(--muted)}
+.rankBig{grid-column:1/-1;font-size:15px}
+.rankBig b{font-size:20px}
+.btn{display:block;width:100%;border:none;border-radius:16px;padding:16px;font-weight:900;font-size:16px;margin-top:12px}
+.btnGold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1400}
+.btnGreen{background:linear-gradient(180deg,var(--green),var(--green2));color:#fff}
+.btnGhost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btnRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btnRow .btn{margin-top:12px}
+.note{font-size:13px;color:var(--muted);text-align:center;line-height:1.6;margin-top:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px}
+.card h2{margin:0 0 10px;font-size:19px}
+.card p,.card li{color:var(--muted);line-height:1.7;font-size:14.5px}
+.hidden{display:none!important}
+label{font-size:13px;color:var(--muted);font-weight:700}
+input[type=text]{width:100%;background:#0a1a11;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px 14px;margin-top:6px;min-height:48px}
+.qMeta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:700}
+.timerWrap{height:10px;background:#0a1a11;border-radius:99px;overflow:hidden;margin:10px 0 4px;border:1px solid var(--line)}
+.timerBar{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));width:100%;transition:width 1s linear}
+.progWrap{height:8px;background:#0a1a11;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progBar{height:100%;background:var(--gold);width:0%}
+.qText{font-size:20px;line-height:1.5;margin:16px 0 12px;font-weight:800}
+.opt{display:block;width:100%;text-align:start;background:#0d2015;border:1.5px solid var(--line);color:var(--text);border-radius:14px;padding:15px 14px;margin-top:10px;font-weight:700;line-height:1.5}
+[dir="rtl"] .opt{text-align:right}
+.opt.correct{border-color:var(--green);background:#123524}
+.opt.wrong{border-color:var(--red);background:#3a1717}
+.opt:disabled{opacity:1;cursor:default}
+.feedback{margin-top:14px;border-radius:14px;padding:13px 14px;line-height:1.6;font-size:14.5px;display:none}
+.feedback.ok{display:block;background:#123524;border:1px solid var(--green)}
+.feedback.no{display:block;background:#331616;border:1px solid var(--red)}
+.scoreBig{font-size:52px;font-weight:900;text-align:center;color:var(--gold2);margin:6px 0}
+.center{text-align:center}
+.stars{font-size:28px;text-align:center;letter-spacing:4px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{padding:11px 6px;border-bottom:1px solid var(--line);text-align:start}
+[dir="rtl"] td,[dir="rtl"] th{text-align:right}
+.me{color:var(--gold2);font-weight:900}
+.ladder{display:grid;gap:8px;margin-top:8px}
+.rung{display:flex;justify-content:space-between;background:#0a1a11;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px}
+.rung.active{border-color:var(--gold);color:var(--gold2);font-weight:800}
+.footer{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.7}
+.footer button{background:none;border:none;color:var(--gold2);text-decoration:underline;min-height:36px;padding:6px 10px;font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:#f5d76e;color:#1a1400;font-weight:800;padding:12px 18px;border-radius:999px;display:none;z-index:50;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="badge">🏆</span><span id="brandName">Crypto Rank Challenge</span></div>
+    <button class="langBtn" id="langBtn" onclick="toggleLang()">العربية</button>
+  </div>
+
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="hero">
+      <div class="coin">🪙</div>
+      <h1 id="hTitle">What is your crypto rank?</h1>
+      <p id="hSub">Answer beginner-friendly questions about blockchain, wallets and safety — and climb from Beginner to Blockchain Expert.</p>
+      <div class="rankCard">
+        <div class="rankBig"><span id="lblRank">Your rank</span><b id="curRank">—</b></div>
+        <div><span id="lblBest">Best score</span><b id="curBest">—</b></div>
+        <div><span id="lblStreak">Day streak</span><b id="curStreak">0 🔥</b></div>
+        <div><span id="lblGames">Quizzes</span><b id="curGames">0</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label id="lblNick" for="nickInput">Leaderboard nickname</label>
+      <input type="text" id="nickInput" maxlength="20" placeholder="e.g. Mohamed"/>
+      <button class="btn btnGhost" id="saveNickBtn" onclick="saveNick()">Save nickname</button>
+      <p class="note" id="piStatus">Playing as guest</p>
+    </div>
+
+    <button class="btn btnGold" id="btnPlacement" onclick="startQuiz('placement')">🎯 Find My Rank — 15 Questions</button>
+    <button class="btn btnGreen" id="btnDaily" onclick="startQuiz('daily')">📅 Daily Challenge — 5 Questions</button>
+    <div class="btnRow">
+      <button class="btn btnGhost" id="btnBoard" onclick="showView('board')">🏅 Leaderboard</button>
+      <button class="btn btnGhost" id="btnAbout" onclick="showView('about')">ℹ️ About</button>
+    </div>
+    <p class="note" id="hNote">A knowledge quiz only — learn the words, stay safe, have fun. No trading, no prices, no advice.</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="hidden">
+    <div class="card">
+      <div class="qMeta"><span id="qCount">Question 1 / 15</span><span>⏱ <span id="qTimer">20</span>s</span></div>
+      <div class="timerWrap"><div class="timerBar" id="timerBar"></div></div>
+      <div class="progWrap"><div class="progBar" id="progBar"></div></div>
+      <div class="qText" id="qText"></div>
+      <div id="qOpts"></div>
+      <div class="feedback" id="qFeedback"></div>
+      <button class="btn btnGold hidden" id="btnNext" onclick="nextQ()">Next →</button>
+      <button class="btn btnGhost" id="btnQuit" onclick="quitQuiz()">Quit</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="view-result" class="hidden">
+    <div class="card center">
+      <p style="margin:0;color:var(--muted)" id="rDone">Quiz complete!</p>
+      <div class="scoreBig" id="rScore">0/15</div>
+      <div class="stars" id="rStars">☆☆☆</div>
+      <h2 id="rRank" style="font-size:24px;color:var(--gold2)">Beginner</h2>
+      <p id="rMsg"></p>
+      <p><span id="rBestLbl">Best score:</span> <b id="rBest">—</b> &nbsp;•&nbsp; <span id="rStreakLbl">Streak:</span> <b id="rStreak">0</b></p>
+    </div>
+    <button class="btn btnGold" id="btnAgain" onclick="startQuiz(lastMode)">↻ Play Again</button>
+    <button class="btn btnGreen" id="btnShare" onclick="shareRank()">📤 Share My Rank</button>
+    <button class="btn btnGhost" id="btnHome1" onclick="showView('home')">🏠 Home</button>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section id="view-board" class="hidden">
+    <div class="card">
+      <h2 id="bTitle">🏅 Leaderboard</h2>
+      <table><thead><tr><th id="thPlayer">Player</th><th id="thRank">Rank</th><th id="thBest">Best</th></tr></thead>
+      <tbody id="boardBody"></tbody></table>
+      <p class="note" id="bNote">Your best result is saved on this device. Play again to climb higher!</p>
+    </div>
+    <div class="card">
+      <h2 id="ladderTitle">Rank ladder</h2>
+      <div class="ladder" id="ladder"></div>
+    </div>
+    <button class="btn btnGhost" onclick="showView('home')">🏠 <span class="homeLbl">Home</span></button>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="view-about" class="hidden">
+    <div class="card">
+      <h2 id="aTitle">About this app</h2>
+      <p id="aBody">Crypto Rank Challenge is a beginner knowledge quiz about blockchain words, wallets and online safety. Answer questions, earn a rank, keep a daily streak, and learn one new idea with every answer.</p>
+      <p style="color:var(--text);font-weight:700">Independent community quiz app. Not affiliated with, endorsed by, or connected to any company or platform with a similar name.</p>
+      <p id="aBodyAr">تطبيق اختبار مجتمعي مستقل لتعليم أساسيات البلوك تشين والمحافظ والأمان. ليس تابعًا لأي شركة أو منصة تحمل اسمًا مشابهًا.</p>
+      <p id="aQuizOnly">This app is a quiz only. It shows no prices or market data, offers no trading or predictions, and gives no investment advice or earnings promises.</p>
+    </div>
+    <div class="card">
+      <h2 id="ppTitle">Privacy Policy</h2>
+      <p id="ppBody">We do not collect personal data on a server. Your nickname, rank, best score and streak are stored only in your browser on this device. Pi sign-in, when available, is used only to greet you by username. You can clear this data anytime from your browser settings.</p>
+    </div>
+    <div class="card">
+      <h2 id="tosTitle">Terms of Service</h2>
+      <p id="tosBody">This is a free educational quiz for entertainment and learning. Ranks are game results only and are not financial qualifications or advice. Play fairly and never share your wallet seed phrase or private keys with anyone — including anyone claiming to be support.</p>
+    </div>
+    <button class="btn btnGhost" onclick="showView('home')">🏠 <span class="homeLbl">Home</span></button>
+  </section>
+
+  <div class="footer"><span id="fText">Crypto Rank Challenge • Learn • Play • Stay safe</span></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ QUESTIONS: 64 beginner questions EN/AR ============ */
+var Q=[
+{q:"What is a blockchain?",o:["A shared digital record of transactions kept on many computers","A single bank database","A type of bank card","A chat app"],a:0,e:"A blockchain is a shared ledger copied across many computers.",qa:"ما هي البلوك تشين؟",oa:["سجل رقمي مشترك للمعاملات محفوظ على أجهزة كثيرة","قاعدة بيانات بنك واحد","نوع من البطاقات البنكية","تطبيق محادثة"],ea:"البلوك تشين سجل مشترك منسوخ على أجهزة كثيرة."},
+{q:"What is a 'block' in a blockchain?",o:["A group of transactions bundled together","A locked bank account","A computer virus","A password"],a:0,e:"Each block bundles transactions and links to the block before it.",qa:"ما هي «الكتلة» في البلوك تشين؟",oa:["مجموعة معاملات مجمعة معًا","حساب بنكي مقفل","فيروس كمبيوتر","كلمة مرور"],ea:"كل كتلة تجمع معاملات وترتبط بالكتلة التي قبلها."},
+{q:"What does 'decentralized' mean?",o:["No single company or person controls it alone","It is stored in one office","Only one computer runs it","It needs a bank manager"],a:0,e:"Decentralized means control is spread across many participants.",qa:"ماذا تعني «اللامركزية»؟",oa:["لا تتحكم فيها شركة أو شخص واحد بمفرده","محفوظة في مكتب واحد","يشغلها جهاز واحد فقط","تحتاج مدير بنك"],ea:"اللامركزية تعني أن التحكم موزع على مشاركين كثيرين."},
+{q:"What is a crypto wallet?",o:["An app or device that holds your keys and lets you use crypto","A leather wallet for coins","A bank branch","A shopping website"],a:0,e:"A wallet stores your keys so you can send and receive crypto.",qa:"ما هي محفظة العملات الرقمية؟",oa:["تطبيق أو جهاز يحفظ مفاتيحك ويتيح استخدام العملات الرقمية","محفظة جلدية للنقود","فرع بنك","موقع تسوق"],ea:"المحفظة تحفظ مفاتيحك لتتمكن من الإرسال والاستقبال."},
+{q:"What is a private key?",o:["A secret code that proves ownership — never share it","Your public username","A receipt from a shop","Your email address"],a:0,e:"Whoever knows your private key controls your funds. Keep it secret.",qa:"ما هو المفتاح الخاص؟",oa:["رمز سري يثبت الملكية — لا تشاركه أبدًا","اسم المستخدم العلني","إيصال من متجر","بريدك الإلكتروني"],ea:"من يعرف مفتاحك الخاص يتحكم في أموالك. حافظ على سريته."},
+{q:"What is a public address?",o:["An address you can share so others can send you crypto","Your home address","Your secret password","Your bank PIN"],a:0,e:"A public address is safe to share, like an account number for receiving.",qa:"ما هو العنوان العام؟",oa:["عنوان يمكنك مشاركته ليُرسل لك الآخرون عملات رقمية","عنوان منزلك","كلمة مرورك السرية","الرقم السري البنكي"],ea:"العنوان العام آمن للمشاركة، مثل رقم حساب للاستقبال."},
+{q:"What is a seed phrase (recovery phrase)?",o:["A list of words that can restore your whole wallet","A shopping list","A nickname for your account","A type of coin"],a:0,e:"The seed phrase restores your wallet. Anyone with it owns the wallet.",qa:"ما هي عبارة الاسترداد (Seed Phrase)؟",oa:["قائمة كلمات تستعيد بها محفظتك بالكامل","قائمة تسوق","اسم مستعار لحسابك","نوع من العملات"],ea:"عبارة الاسترداد تستعيد محفظتك، ومن يملكها يملك المحفظة."},
+{q:"Someone online asks for your seed phrase to 'help' you. What should you do?",o:["Never share it — real support never asks for it","Share it quickly","Post it in the group chat","Send a photo of it"],a:0,e:"No real support team will ever ask for your seed phrase.",qa:"طلب منك شخص على الإنترنت عبارة الاسترداد «لمساعدتك». ماذا تفعل؟",oa:["لا تشاركها أبدًا — الدعم الحقيقي لا يطلبها","شاركها بسرعة","انشرها في المحادثة الجماعية","أرسل صورة لها"],ea:"لن يطلب أي فريق دعم حقيقي عبارة الاسترداد أبدًا."},
+{q:"What is a hot wallet?",o:["A wallet connected to the internet, like a phone app","A wallet kept in an oven","A wallet with no keys","A paper receipt"],a:0,e:"Hot wallets are online and convenient; cold wallets stay offline.",qa:"ما هي المحفظة الساخنة؟",oa:["محفظة متصلة بالإنترنت مثل تطبيق الهاتف","محفظة محفوظة في فرن","محفظة بلا مفاتيح","إيصال ورقي"],ea:"المحافظ الساخنة متصلة بالإنترنت، والباردة تبقى غير متصلة."},
+{q:"What is a cold wallet?",o:["A wallet kept offline, like a hardware device","A frozen bank account","A wallet for winter","An empty wallet"],a:0,e:"Cold wallets stay offline, which protects keys from online attacks.",qa:"ما هي المحفظة الباردة؟",oa:["محفظة غير متصلة بالإنترنت مثل جهاز مخصص","حساب بنكي مجمد","محفظة للشتاء","محفظة فارغة"],ea:"المحافظ الباردة تبقى غير متصلة فتحمي المفاتيح من هجمات الإنترنت."},
+{q:"What does 2FA (two-factor authentication) add?",o:["A second check, like a code, on top of your password","A second password you share with friends","Free coins","A faster phone"],a:0,e:"2FA adds a second proof that it is really you signing in.",qa:"ماذا تضيف المصادقة الثنائية (2FA)؟",oa:["تحققًا ثانيًا مثل رمز، فوق كلمة المرور","كلمة مرور ثانية تشاركها مع الأصدقاء","عملات مجانية","هاتفًا أسرع"],ea:"المصادقة الثنائية تضيف إثباتًا ثانيًا أنك أنت من يسجل الدخول."},
+{q:"What is phishing?",o:["Fake messages or sites that trick you into giving secrets","A fishing sport","A type of wallet","A blockchain game"],a:0,e:"Phishing copies real sites to steal passwords and seed phrases.",qa:"ما هو التصيّد الاحتيالي؟",oa:["رسائل أو مواقع مزيفة تخدعك لتسليم أسرارك","رياضة صيد السمك","نوع من المحافظ","لعبة بلوك تشين"],ea:"التصيّد يقلد المواقع الحقيقية لسرقة كلمات المرور وعبارات الاسترداد."},
+{q:"What is a smart contract?",o:["Code on a blockchain that runs automatically when conditions are met","A paper contract signed in an office","A smart TV app","A lawyer's email"],a:0,e:"Smart contracts are programs that run by themselves on a blockchain.",qa:"ما هو العقد الذكي؟",oa:["كود على البلوك تشين يعمل تلقائيًا عند تحقق الشروط","عقد ورقي يُوقّع في مكتب","تطبيق تلفاز ذكي","بريد من محامٍ"],ea:"العقود الذكية برامج تعمل بنفسها على البلوك تشين."},
+{q:"What is a 'gas fee'?",o:["A small fee paid to process a transaction on a network","Fuel for a car","A fee for opening a bank account","A tax on games"],a:0,e:"Gas fees pay the network for processing your transaction.",qa:"ما هي «رسوم الغاز»؟",oa:["رسوم صغيرة تُدفع لمعالجة معاملة على الشبكة","وقود للسيارة","رسوم فتح حساب بنكي","ضريبة على الألعاب"],ea:"رسوم الغاز تُدفع للشبكة مقابل معالجة معاملتك."},
+{q:"In crypto, what is 'mining'?",o:["Computers solving puzzles to verify transactions and secure a network","Digging for gold coins","Printing paper money","Playing a digging game"],a:0,e:"Mining uses computing power to check transactions and add blocks.",qa:"ما هو «التعدين» في العملات الرقمية؟",oa:["أجهزة تحل ألغازًا للتحقق من المعاملات وتأمين الشبكة","الحفر بحثًا عن عملات ذهبية","طباعة النقود الورقية","لعبة حفر"],ea:"التعدين يستخدم قوة الحوسبة للتحقق من المعاملات وإضافة الكتل."},
+{q:"What is a 'node'?",o:["A computer that helps run and verify a blockchain network","A knot in a rope","A type of coin","A chat group"],a:0,e:"Nodes keep copies of the ledger and check new transactions.",qa:"ما هي «العقدة» (Node)؟",oa:["جهاز يساعد في تشغيل شبكة البلوك تشين والتحقق منها","عقدة في حبل","نوع من العملات","مجموعة محادثة"],ea:"العقد تحتفظ بنسخ من السجل وتتحقق من المعاملات الجديدة."},
+{q:"What does 'ledger' mean?",o:["A record book of transactions","A shopping list","A password book","A phone contact list"],a:0,e:"A blockchain is a shared ledger — a record everyone can verify.",qa:"ماذا يعني «السجل» (Ledger)؟",oa:["دفتر تسجيل للمعاملات","قائمة تسوق","دفتر كلمات مرور","قائمة جهات اتصال"],ea:"البلوك تشين سجل مشترك يمكن للجميع التحقق منه."},
+{q:"Why is a blockchain called 'immutable'?",o:["Past records are extremely hard to change once written","It can be edited by anyone","It deletes old records daily","It works without computers"],a:0,e:"Once written, history on a blockchain is very hard to rewrite.",qa:"لماذا تُوصف البلوك تشين بأنها «غير قابلة للتغيير»؟",oa:["السجلات الماضية صعب جدًا تغييرها بعد كتابتها","يمكن لأي شخص تعديلها","تحذف السجلات القديمة يوميًا","تعمل بلا أجهزة"],ea:"بعد كتابة التاريخ على البلوك تشين يصعب جدًا إعادة كتابته."},
+{q:"What is a 'hash'?",o:["A unique fingerprint made from data by math","A breakfast dish","A type of password book","A coin design"],a:0,e:"A hash turns data into a fixed fingerprint; change the data, change the hash.",qa:"ما هو «الهاش»؟",oa:["بصمة فريدة تُصنع من البيانات بالرياضيات","طبق إفطار","دفتر كلمات مرور","تصميم عملة"],ea:"الهاش يحوّل البيانات إلى بصمة ثابتة؛ غيّر البيانات يتغير الهاش."},
+{q:"What is the safest place to write your seed phrase?",o:["On paper kept somewhere private and offline","In a public social media post","In an email to yourself","As your phone wallpaper"],a:0,e:"Offline on paper, stored privately, is the classic safe backup.",qa:"ما المكان الأكثر أمانًا لكتابة عبارة الاسترداد؟",oa:["على ورق محفوظ في مكان خاص وغير متصل بالإنترنت","في منشور عام على التواصل الاجتماعي","في بريد إلكتروني لنفسك","كخلفية لهاتفك"],ea:"على ورق غير متصل بالإنترنت وفي مكان خاص هو النسخ الاحتياطي الآمن."},
+{q:"What does DYOR mean?",o:["Do Your Own Research","Double Your Old Rewards","Download Your Online Receipt","Delete Your Old Records"],a:0,e:"DYOR reminds you to check facts yourself before trusting claims.",qa:"ماذا يعني اختصار DYOR؟",oa:["ابحث بنفسك قبل أن تثق","ضاعف مكافآتك القديمة","حمّل إيصالك الإلكتروني","احذف سجلاتك القديمة"],ea:"DYOR يذكّرك بالتحقق من المعلومات بنفسك قبل تصديق الادعاءات."},
+{q:"What does FOMO mean?",o:["Fear Of Missing Out — rushing because others are excited","Free Online Money Offer","Fast Official Mining Order","Friends Only Market Open"],a:0,e:"FOMO pushes rushed decisions. Slow down and check first.",qa:"ماذا يعني FOMO؟",oa:["الخوف من فوات الفرصة — التسرع لأن الآخرين متحمسون","عرض مال مجاني على الإنترنت","أمر تعدين رسمي سريع","سوق مفتوح للأصدقاء فقط"],ea:"FOMO يدفعك لقرارات متسرعة. تمهّل وتحقق أولًا."},
+{q:"Where did the word 'HODL' come from?",o:["A famous misspelling of 'hold' that became a slang word","A bank's official name","A type of hardware","A mining machine"],a:0,e:"HODL started as a typo of 'hold' and became popular slang.",qa:"من أين جاءت كلمة «HODL»؟",oa:["خطأ إملائي مشهور لكلمة «hold» أصبح مصطلحًا عاميًا","اسم رسمي لبنك","نوع من الأجهزة","آلة تعدين"],ea:"HODL بدأت كخطأ مطبعي في كلمة hold وأصبحت مصطلحًا شائعًا."},
+{q:"What is an 'altcoin'?",o:["Any cryptocurrency other than the first well-known one","A coin made of metal","A fake banknote","A game token only"],a:0,e:"Altcoin simply means an alternative cryptocurrency.",qa:"ما هي «العملة البديلة» (Altcoin)؟",oa:["أي عملة رقمية غير العملة الأولى المشهورة","عملة مصنوعة من المعدن","ورقة نقدية مزيفة","رمز لعبة فقط"],ea:"العملة البديلة تعني ببساطة أي عملة رقمية أخرى."},
+{q:"What is a 'stablecoin'?",o:["A token designed to keep a steady value linked to something like a currency","A coin that never moves in a wallet","A coin for horse stables","A coin with no blockchain"],a:0,e:"Stablecoins are designed to track a steady reference value.",qa:"ما هي «العملة المستقرة»؟",oa:["رمز مصمم للحفاظ على قيمة ثابتة مرتبطة بشيء مثل عملة نقدية","عملة لا تتحرك في المحفظة أبدًا","عملة لإسطبلات الخيول","عملة بلا بلوك تشين"],ea:"العملات المستقرة مصممة لتتبع قيمة مرجعية ثابتة."},
+{q:"What is the difference between a 'coin' and a 'token'?",o:["A coin runs on its own blockchain; a token is built on another blockchain","There is no difference at all","Tokens are always paper","Coins are only for games"],a:0,e:"Coins have their own chain; tokens live on someone else's chain.",qa:"ما الفرق بين «العملة» و«الرمز»؟",oa:["العملة تعمل على بلوك تشين خاص بها؛ الرمز مبني على بلوك تشين آخر","لا يوجد أي فرق","الرموز دائمًا ورقية","العملات للألعاب فقط"],ea:"العملات لها سلسلتها الخاصة؛ الرموز تعيش على سلسلة أخرى."},
+{q:"What is an NFT?",o:["A unique digital token that proves ownership of a digital item","A new type of bank","A free internet plan","A password manager"],a:0,e:"NFTs are one-of-a-kind tokens recorded on a blockchain.",qa:"ما هو الـ NFT؟",oa:["رمز رقمي فريد يثبت ملكية عنصر رقمي","نوع جديد من البنوك","خطة إنترنت مجانية","مدير كلمات مرور"],ea:"الرموز غير القابلة للاستبدال فريدة ومسجلة على البلوك تشين."},
+{q:"What does DeFi mean?",o:["Decentralized Finance — financial apps run by code instead of a central company","Delicious Food","Digital Files","A delivery service"],a:0,e:"DeFi apps use smart contracts instead of a central middleman.",qa:"ماذا يعني DeFi؟",oa:["التمويل اللامركزي — تطبيقات مالية تعمل بالكود بدل شركة مركزية","طعام لذيذ","ملفات رقمية","خدمة توصيل"],ea:"تطبيقات DeFi تستخدم العقود الذكية بدل الوسيط المركزي."},
+{q:"What is a DEX?",o:["A decentralized exchange run by smart contracts","A type of phone","A delivery company","A desktop computer"],a:0,e:"A DEX lets people swap tokens through code, not a central company.",qa:"ما هي منصة DEX؟",oa:["منصة تبادل لامركزية تعمل بالعقود الذكية","نوع من الهواتف","شركة توصيل","كمبيوتر مكتبي"],ea:"منصة DEX تتيح تبادل الرموز عبر الكود لا عبر شركة مركزية."},
+{q:"What is a block explorer?",o:["A website where anyone can view blockchain transactions","A game about exploring caves","A file manager on a phone","A map app"],a:0,e:"Block explorers let you look up transactions and addresses publicly.",qa:"ما هو مستكشف الكتل؟",oa:["موقع يمكن لأي شخص فيه مشاهدة معاملات البلوك تشين","لعبة استكشاف كهوف","مدير ملفات على الهاتف","تطبيق خرائط"],ea:"مستكشف الكتل يتيح البحث عن المعاملات والعناوين علنًا."},
+{q:"What does a transaction 'confirmation' mean?",o:["The network has accepted and recorded your transaction in a block","A friend liked your post","Your phone battery is full","An email was delivered"],a:0,e:"More confirmations mean the record is deeper and harder to change.",qa:"ماذا تعني «تأكيد» المعاملة؟",oa:["الشبكة قبلت معاملتك وسجلتها في كتلة","صديق أعجب بمنشورك","بطارية هاتفك ممتلئة","تم تسليم بريد إلكتروني"],ea:"كلما زادت التأكيدات أصبح السجل أعمق وأصعب في التغيير."},
+{q:"What is 'consensus' in blockchain?",o:["The way network computers agree on what is true","A team meeting in an office","A voting game show","A type of wallet"],a:0,e:"Consensus rules let strangers' computers agree on one history.",qa:"ما هو «الإجماع» في البلوك تشين؟",oa:["طريقة اتفاق أجهزة الشبكة على ما هو صحيح","اجتماع فريق في مكتب","برنامج تصويت تلفزيوني","نوع من المحافظ"],ea:"قواعد الإجماع تجعل أجهزة الغرباء تتفق على تاريخ واحد."},
+{q:"What is Proof of Work?",o:["A consensus method where computers solve puzzles to add blocks","Proof you have a job","A work certificate","A printer setting"],a:0,e:"Proof of Work secures some networks through puzzle-solving effort.",qa:"ما هو إثبات العمل؟",oa:["طريقة إجماع تحل فيها الأجهزة ألغازًا لإضافة الكتل","إثبات أن لديك وظيفة","شهادة عمل","إعداد طابعة"],ea:"إثبات العمل يؤمّن بعض الشبكات عبر جهد حل الألغاز."},
+{q:"What is Proof of Stake?",o:["A consensus method where validators lock up coins to help secure the network","Proof you own a restaurant","A cooking method","A type of ticket"],a:0,e:"In Proof of Stake, validators put up coins as a security bond.",qa:"ما هو إثبات الحصة؟",oa:["طريقة إجماع يقفل فيها المدققون عملات للمساعدة في تأمين الشبكة","إثبات ملكية مطعم","طريقة طهي","نوع من التذاكر"],ea:"في إثبات الحصة يضع المدققون عملات كضمان للأمان."},
+{q:"What is the 'genesis block'?",o:["The very first block of a blockchain","The last block ever","A block made of stone","A deleted block"],a:0,e:"The genesis block is block number zero — the start of the chain.",qa:"ما هي «كتلة التكوين»؟",oa:["أول كتلة في البلوك تشين","آخر كتلة على الإطلاق","كتلة مصنوعة من الحجر","كتلة محذوفة"],ea:"كتلة التكوين هي الكتلة رقم صفر — بداية السلسلة."},
+{q:"What does 'peer-to-peer' mean?",o:["People exchange directly with each other, without a middleman","Sending through three banks","Printing money at home","A group photo"],a:0,e:"Peer-to-peer means direct exchange between participants.",qa:"ماذا يعني «نظير إلى نظير»؟",oa:["يتبادل الناس مباشرة دون وسيط","الإرسال عبر ثلاثة بنوك","طباعة المال في المنزل","صورة جماعية"],ea:"نظير إلى نظير يعني التبادل المباشر بين المشاركين."},
+{q:"Why does blockchain use cryptography?",o:["To secure records and prove ownership with math","To make coins heavier","To hide the internet","To design logos"],a:0,e:"Cryptography protects data and proves who owns what.",qa:"لماذا تستخدم البلوك تشين التشفير؟",oa:["لتأمين السجلات وإثبات الملكية بالرياضيات","لجعل العملات أثقل","لإخفاء الإنترنت","لتصميم الشعارات"],ea:"التشفير يحمي البيانات ويثبت ملكية كل شخص."},
+{q:"What problem does blockchain solve with 'double spending'?",o:["Stopping the same digital coin from being spent twice","Running out of paper money","Slow internet","Forgotten passwords"],a:0,e:"A shared ledger stops the same digital value being copied and spent twice.",qa:"ما مشكلة «الإنفاق المزدوج» التي تحلها البلوك تشين؟",oa:["منع إنفاق نفس العملة الرقمية مرتين","نفاد النقود الورقية","بطء الإنترنت","نسيان كلمات المرور"],ea:"السجل المشترك يمنع نسخ نفس القيمة الرقمية وإنفاقها مرتين."},
+{q:"What is a 'whitepaper'?",o:["A document that explains a project's idea and technology","A blank sheet of paper","A white wallet","A government ID"],a:0,e:"A whitepaper explains what a project is and how it works.",qa:"ما هي «الورقة البيضاء»؟",oa:["مستند يشرح فكرة المشروع وتقنيته","ورقة فارغة","محفظة بيضاء","بطاقة هوية حكومية"],ea:"الورقة البيضاء تشرح ماهية المشروع وكيف يعمل."},
+{q:"What is the difference between mainnet and testnet?",o:["Mainnet is the real live network; testnet is a practice network","Testnet is faster internet","Mainnet is a type of fishing net","They are the same thing"],a:0,e:"Testnet coins are for practice and have no real-world use.",qa:"ما الفرق بين الشبكة الرئيسية وشبكة الاختبار؟",oa:["الرئيسية هي الشبكة الحقيقية العاملة؛ الاختبار شبكة للتدريب","شبكة الاختبار إنترنت أسرع","الشبكة الرئيسية نوع من شباك الصيد","هما نفس الشيء"],ea:"عملات شبكة الاختبار للتدريب فقط وليس لها استخدام حقيقي."},
+{q:"A message says: 'Send 10 coins and we will send back 20!' What is this?",o:["A classic scam — never send","An official bank offer","A normal network fee","A loyalty program"],a:0,e:"'Send to receive double' giveaways are always scams.",qa:"رسالة تقول: «أرسل 10 عملات وسنعيد لك 20!» ما هذا؟",oa:["عملية احتيال كلاسيكية — لا ترسل أبدًا","عرض بنكي رسمي","رسوم شبكة عادية","برنامج ولاء"],ea:"عروض «أرسل لتستلم الضعف» دائمًا احتيال."},
+{q:"What is a common warning sign of a scam project?",o:["Promises of guaranteed big earnings with no risk","A clear whitepaper","A public team","Open-source code"],a:0,e:"Guaranteed earnings promises are a major red flag.",qa:"ما علامة تحذير شائعة لمشروع احتيالي؟",oa:["وعود بأرباح كبيرة مضمونة بلا مخاطر","ورقة بيضاء واضحة","فريق علني","كود مفتوح المصدر"],ea:"وعود الأرباح المضمونة علامة خطر كبيرة."},
+{q:"What is the safest way to reach a wallet or service website?",o:["Use your own saved bookmark of the official address","Click the first ad in search results","Use links from random messages","Ask a stranger for the link"],a:0,e:"Bookmarks protect you from fake look-alike sites.",qa:"ما الطريقة الأكثر أمانًا للوصول لموقع محفظة أو خدمة؟",oa:["استخدم إشارتك المرجعية المحفوظة للعنوان الرسمي","اضغط أول إعلان في نتائج البحث","استخدم روابط من رسائل عشوائية","اطلب الرابط من غريب"],ea:"الإشارات المرجعية تحميك من المواقع المزيفة المشابهة."},
+{q:"Before sending to a new address, what is a smart safety step?",o:["Double-check the address characters and network carefully","Send everything at once quickly","Share your seed phrase first","Turn off your phone"],a:0,e:"Always verify the address and network — crypto transfers can't be undone.",qa:"قبل الإرسال لعنوان جديد، ما خطوة أمان ذكية؟",oa:["تحقق جيدًا من حروف العنوان والشبكة","أرسل كل شيء مرة واحدة بسرعة","شارك عبارة الاسترداد أولًا","أغلق هاتفك"],ea:"تحقق دائمًا من العنوان والشبكة — التحويلات لا يمكن التراجع عنها."},
+{q:"Some malware swaps a copied wallet address. How can you protect yourself?",o:["Compare the pasted address with the original before sending","Never look at the address","Use a public computer","Share your screen publicly"],a:0,e:"Clipboard malware changes addresses — always compare before sending.",qa:"بعض البرامج الخبيثة تستبدل عنوان المحفظة المنسوخ. كيف تحمي نفسك؟",oa:["قارن العنوان الملصوق بالأصلي قبل الإرسال","لا تنظر إلى العنوان أبدًا","استخدم جهازًا عامًا","شارك شاشتك علنًا"],ea:"برامج الحافظة الخبيثة تغيّر العناوين — قارن دائمًا قبل الإرسال."},
+{q:"What is a hardware wallet?",o:["A physical device that keeps your keys offline","A wallet made of metal coins","A computer mouse","A banking app"],a:0,e:"Hardware wallets sign transactions while keys stay on the device.",qa:"ما هي المحفظة المادية (Hardware Wallet)؟",oa:["جهاز فعلي يحفظ مفاتيحك غير متصل بالإنترنت","محفظة مصنوعة من عملات معدنية","فأرة كمبيوتر","تطبيق بنكي"],ea:"المحافظ المادية توقّع المعاملات بينما تبقى المفاتيح على الجهاز."},
+{q:"What is a software wallet?",o:["An app on a phone or computer that manages your keys","A wallet printed on paper only","A bank vault","A type of coin"],a:0,e:"Software wallets are apps — convenient, but keep the device safe.",qa:"ما هي المحفظة البرمجية؟",oa:["تطبيق على الهاتف أو الكمبيوتر يدير مفاتيحك","محفظة مطبوعة على ورق فقط","خزنة بنك","نوع من العملات"],ea:"المحافظ البرمجية تطبيقات مريحة، لكن حافظ على أمان الجهاز."},
+{q:"What does 'multi-sig' mean?",o:["A wallet that needs approvals from multiple keys to move funds","Signing a paper many times","A wallet with many colors","Multiple usernames"],a:0,e:"Multi-sig spreads control so one lost key can't move everything.",qa:"ماذا يعني «التوقيع المتعدد»؟",oa:["محفظة تحتاج موافقات من مفاتيح متعددة لتحريك الأموال","توقيع ورقة مرات كثيرة","محفظة بألوان كثيرة","أسماء مستخدمين متعددة"],ea:"التوقيع المتعدد يوزع التحكم فلا يستطيع مفتاح واحد تحريك كل شيء."},
+{q:"What is 'block height'?",o:["The number of blocks in the chain up to a point","How tall a building is","The size of a coin","A wallet password length"],a:0,e:"Block height counts how many blocks the chain has grown.",qa:"ما هو «ارتفاع الكتلة»؟",oa:["عدد الكتل في السلسلة حتى نقطة معينة","ارتفاع مبنى","حجم عملة","طول كلمة مرور المحفظة"],ea:"ارتفاع الكتلة يعدّ كم كتلة نمت السلسلة."},
+{q:"What does it mean if a website asks you to connect your wallet to 'verify' and type your seed phrase?",o:["It is a scam — real sites never need your seed phrase typed in","It is a normal safety check","It speeds up your wallet","It is required by all networks"],a:0,e:"Typing your seed phrase into a website hands over your wallet.",qa:"ماذا يعني أن يطلب موقع توصيل محفظتك وكتابة عبارة الاسترداد «للتحقق»؟",oa:["هذا احتيال — المواقع الحقيقية لا تحتاج عبارة الاسترداد أبدًا","هذا فحص أمان عادي","هذا يسرّع محفظتك","هذا مطلوب من كل الشبكات"],ea:"كتابة عبارة الاسترداد في موقع تسلّم محفظتك للمحتال."},
+{q:"What is 'social engineering'?",o:["Tricking people with stories and pressure instead of hacking computers","Building social media apps","Engineering bridges","A friendly chat"],a:0,e:"Scammers often hack people, not code — with urgency and fake stories.",qa:"ما هي «الهندسة الاجتماعية»؟",oa:["خداع الناس بالقصص والضغط بدل اختراق الأجهزة","بناء تطبيقات التواصل","هندسة الجسور","محادثة ودية"],ea:"المحتالون غالبًا يخدعون الناس لا الأكواد — بالاستعجال والقصص المزيفة."},
+{q:"A stranger offers to 'manage' your crypto if you send it to them. What should you do?",o:["Refuse — keep control of your own wallet","Send a small test and then everything","Give them your seed phrase","Share your password"],a:0,e:"If you send it away, you no longer control it. Keep your keys.",qa:"عرض عليك غريب «إدارة» عملاتك إذا أرسلتها له. ماذا تفعل؟",oa:["ارفض — حافظ على تحكمك في محفظتك","أرسل تجربة صغيرة ثم كل شيء","أعطه عبارة الاسترداد","شارك كلمة مرورك"],ea:"إذا أرسلتها بعيدًا فلن تتحكم فيها. حافظ على مفاتيحك."},
+{q:"What is a 'paper wallet'?",o:["Keys written or printed on paper and stored offline","A wallet in a newspaper","A bank statement","A shopping receipt"],a:0,e:"A paper wallet is an offline paper backup of keys.",qa:"ما هي «المحفظة الورقية»؟",oa:["مفاتيح مكتوبة أو مطبوعة على ورق ومحفوظة دون اتصال","محفظة داخل جريدة","كشف حساب بنكي","إيصال تسوق"],ea:"المحفظة الورقية نسخة احتياطية ورقية غير متصلة للمفاتيح."},
+{q:"Why should you keep your wallet app updated?",o:["Updates fix security bugs and improve safety","Updates give free coins","Old versions earn more","Updates delete your wallet"],a:0,e:"Updates patch security holes — install them from official sources only.",qa:"لماذا يجب تحديث تطبيق محفظتك؟",oa:["التحديثات تصلح ثغرات الأمان وتحسّن الحماية","التحديثات تمنح عملات مجانية","الإصدارات القديمة تربح أكثر","التحديثات تحذف محفظتك"],ea:"التحديثات تسد الثغرات الأمنية — ثبّتها من المصادر الرسمية فقط."},
+{q:"What is the best password habit for important accounts?",o:["Long, unique passwords for each account, ideally in a password manager","The same short password everywhere","Your birthday","Your pet's name for everything"],a:0,e:"Unique long passwords stop one leak from opening every account.",qa:"ما أفضل عادة لكلمات المرور للحسابات المهمة؟",oa:["كلمات طويلة وفريدة لكل حساب، ويفضل في مدير كلمات مرور","نفس الكلمة القصيرة في كل مكان","تاريخ ميلادك","اسم حيوانك الأليف لكل شيء"],ea:"كلمات المرور الطويلة والفريدة تمنع تسريبًا واحدًا من فتح كل حساباتك."},
+{q:"What does 'public blockchain' mean?",o:["Anyone can view the ledger and join the network","Only one bank can see it","It is printed in newspapers","It works only in one country"],a:0,e:"Public blockchains are open for anyone to inspect.",qa:"ماذا تعني «البلوك تشين العامة»؟",oa:["يمكن لأي شخص مشاهدة السجل والانضمام للشبكة","بنك واحد فقط يمكنه رؤيتها","تُطبع في الصحف","تعمل في دولة واحدة فقط"],ea:"البلوك تشين العامة مفتوحة لأي شخص لفحصها."},
+{q:"What does 'private blockchain' mean?",o:["A blockchain where access is limited to approved members","A secret diary","A wallet with no address","A hidden coin design"],a:0,e:"Private blockchains limit who can read or write records.",qa:"ماذا تعني «البلوك تشين الخاصة»؟",oa:["بلوك تشين يقتصر الوصول إليها على أعضاء معتمدين","مذكرات سرية","محفظة بلا عنوان","تصميم عملة مخفي"],ea:"البلوك تشين الخاصة تحدّ من يمكنه قراءة السجلات أو كتابتها."},
+{q:"In crypto slang, what is a 'whale'?",o:["Someone who holds a very large amount of a cryptocurrency","A sea animal that mines","A type of wallet","A blockchain explorer"],a:0,e:"'Whale' is slang for a very large holder.",qa:"في مصطلحات الكريبتو، ما هو «الحوت»؟",oa:["شخص يملك كمية كبيرة جدًا من عملة رقمية","حيوان بحري يعدّن","نوع من المحافظ","مستكشف بلوك تشين"],ea:"«الحوت» مصطلح عامي لمن يملك كمية ضخمة."},
+{q:"What does 'bullish' and 'bearish' describe in market slang?",o:["Positive vs. negative feelings about where prices might go","Types of animal coins","Wallet colors","Mining machines"],a:0,e:"They are slang for optimistic vs. pessimistic moods — not guarantees.",qa:"ماذا يصف «الثيران» و«الدببة» في لغة السوق؟",oa:["مشاعر إيجابية مقابل سلبية حول اتجاه الأسعار المحتمل","أنواع عملات حيوانية","ألوان محافظ","آلات تعدين"],ea:"مصطلحات للمزاج المتفائل مقابل المتشائم — وليست ضمانات."},
+{q:"What does 'liquidity' mean?",o:["How easily something can be exchanged without big delays","How much water a coin holds","A wallet's battery level","A type of blockchain"],a:0,e:"Liquidity means ease of exchange — a basic market word.",qa:"ماذا تعني «السيولة»؟",oa:["مدى سهولة تبادل شيء دون تأخير كبير","كمية الماء في العملة","مستوى بطارية المحفظة","نوع من البلوك تشين"],ea:"السيولة تعني سهولة التبادل — كلمة أساسية في السوق."},
+{q:"What is 'market cap' short for?",o:["Market capitalization — a way people size a crypto asset","A hat sold at markets","A maximum wallet size","A cap on mining"],a:0,e:"Market cap is a sizing term: price multiplied by supply.",qa:"ما اختصار «القيمة السوقية» (Market Cap)؟",oa:["القيمة السوقية الكلية — طريقة لقياس حجم أصل رقمي","قبعة تُباع في الأسواق","أقصى حجم للمحفظة","حد أقصى للتعدين"],ea:"القيمة السوقية مصطلح للقياس: السعر مضروبًا في المعروض."},
+{q:"What should you do if you lose your phone with your wallet app?",o:["Restore the wallet on a new device using your safely stored seed phrase","Give up — nothing can be done","Ask a stranger to recover it with their phrase","Post your details publicly"],a:0,e:"Your seed phrase is the backup — that's why you stored it safely offline.",qa:"ماذا تفعل إذا فقدت هاتفك الذي عليه تطبيق المحفظة؟",oa:["استعد المحفظة على جهاز جديد بعبارة الاسترداد المحفوظة بأمان","استسلم — لا يمكن فعل شيء","اطلب من غريب استعادتها بعبارته","انشر بياناتك علنًا"],ea:"عبارة الاسترداد هي نسختك الاحتياطية — لهذا حفظتها بأمان دون اتصال."},
+{q:"Which of these is a real safety rule?",o:["Real support will never ask for your seed phrase or private key","Always share your seed phrase with support","Post your keys to prove ownership","Lend your wallet to friends"],a:0,e:"This one rule stops most wallet theft scams.",qa:"أي مما يلي قاعدة أمان حقيقية؟",oa:["الدعم الحقيقي لن يطلب أبدًا عبارة الاسترداد أو المفتاح الخاص","شارك دائمًا عبارة الاسترداد مع الدعم","انشر مفاتيحك لإثبات الملكية","أعِر محفظتك لأصدقائك"],ea:"هذه القاعدة الواحدة توقف معظم عمليات سرقة المحافظ."},
+{q:"What is an 'airdrop'?",o:["Free tokens distributed to wallet addresses, sometimes used by scammers as bait","Coins dropped from airplanes","A parachute game","A type of mining"],a:0,e:"Real airdrops exist, but fake ones are common bait — never pay or share keys to 'claim'.",qa:"ما هو «الإيردروب»؟",oa:["رموز مجانية تُوزع على عناوين المحافظ، وأحيانًا يستخدمها المحتالون كطُعم","عملات تسقط من الطائرات","لعبة مظلات","نوع من التعدين"],ea:"الإيردروب الحقيقي موجود، لكن المزيف طُعم شائع — لا تدفع ولا تشارك مفاتيحك «للمطالبة»."},
+{q:"Why do scammers create fake 'support' accounts?",o:["To trick worried users into sharing keys and phrases","To give faster real help","To design logos","To run the blockchain"],a:0,e:"Fake support accounts hunt for seed phrases. Use official channels only.",qa:"لماذا ينشئ المحتالون حسابات «دعم» مزيفة؟",oa:["لخداع المستخدمين القلقين لمشاركة المفاتيح والعبارات","لتقديم مساعدة حقيقية أسرع","لتصميم الشعارات","لتشغيل البلوك تشين"],ea:"حسابات الدعم المزيفة تصطاد عبارات الاسترداد. استخدم القنوات الرسمية فقط."}
+];
+
+/* ============ I18N ============ */
+var STR={
+en:{brand:"Crypto Rank Challenge",title:"What is your crypto rank?",sub:"Answer beginner-friendly questions about blockchain, wallets and safety — and climb from Beginner to Blockchain Expert.",rank:"Your rank",best:"Best score",streak:"Day streak",games:"Quizzes",nick:"Leaderboard nickname",saveNick:"Save nickname",guest:"Playing as guest",find:"🎯 Find My Rank — 15 Questions",daily:"📅 Daily Challenge — 5 Questions",board:"🏅 Leaderboard",about:"ℹ️ About",note:"A knowledge quiz only — learn the words, stay safe, have fun. No trading, no prices, no advice.",qof:"Question",next:"Next →",quit:"Quit",done:"Quiz complete!",again:"↻ Play Again",share:"📤 Share My Rank",home:"🏠 Home",bestLbl:"Best score:",streakLbl:"Streak:",saved:"Nickname saved ✓",needNick:"Write a nickname first",copied:"Share text copied ✓",correct:"✅ Correct!",wrong:"❌ Not quite.",timeup:"⏰ Time's up!",dailyDone:"Daily done today ✓ Come back tomorrow!",player:"Player",thRank:"Rank",thBest:"Best",bNote:"Your best result is saved on this device. Play again to climb higher!",ladder:"Rank ladder",footer:"Crypto Rank Challenge • Learn • Play • Stay safe",hello:"Signed in as "},
+ar:{brand:"تحدي رتبة الكريبتو",title:"ما هي رتبتك في الكريبتو؟",sub:"جاوب على أسئلة سهلة للمبتدئين عن البلوك تشين والمحافظ والأمان — واصعد من مبتدئ إلى خبير بلوك تشين.",rank:"رتبتك",best:"أفضل نتيجة",streak:"سلسلة الأيام",games:"اختبارات",nick:"اسمك في لوحة الصدارة",saveNick:"حفظ الاسم",guest:"تلعب كضيف",find:"🎯 اكتشف رتبتي — 15 سؤالًا",daily:"📅 التحدي اليومي — 5 أسئلة",board:"🏅 لوحة الصدارة",about:"ℹ️ حول التطبيق",note:"اختبار معرفة فقط — تعلّم المصطلحات، وحافظ على أمانك، واستمتع. لا تداول، لا أسعار، لا نصائح.",qof:"سؤال",next:"التالي ←",quit:"خروج",done:"انتهى الاختبار!",again:"↻ العب مجددًا",share:"📤 شارك رتبتي",home:"🏠 الرئيسية",bestLbl:"أفضل نتيجة:",streakLbl:"السلسلة:",saved:"تم حفظ الاسم ✓",needNick:"اكتب اسمًا أولًا",copied:"تم نسخ نص المشاركة ✓",correct:"✅ إجابة صحيحة!",wrong:"❌ ليست الإجابة الصحيحة.",timeup:"⏰ انتهى الوقت!",dailyDone:"أنهيت تحدي اليوم ✓ عد غدًا!",player:"اللاعب",thRank:"الرتبة",thBest:"الأفضل",bNote:"أفضل نتيجة لك محفوظة على هذا الجهاز. العب مجددًا لتصعد أعلى!",ladder:"سلم الرتب",footer:"تحدي رتبة الكريبتو • تعلّم • العب • حافظ على أمانك",hello:"مسجل باسم "}
+};
+var RANKS=[
+{n:"Beginner",ar:"مبتدئ",min:0,msg:"Great start! Every expert began here.",msgAr:"بداية رائعة! كل خبير بدأ من هنا."},
+{n:"Explorer",ar:"مستكشف",min:40,msg:"You know your way around the basics.",msgAr:"أنت تعرف طريقك في الأساسيات."},
+{n:"Trader Mind",ar:"عقل متداول",min:65,msg:"Sharp knowledge — you spot the key ideas fast.",msgAr:"معرفة قوية — تلتقط الأفكار الأساسية بسرعة."},
+{n:"Blockchain Expert",ar:"خبير بلوك تشين",min:85,msg:"Outstanding! You truly know blockchain and safety.",msgAr:"مذهل! أنت تعرف البلوك تشين والأمان حقًا."}
+];
+function rankFor(pct){var r=RANKS[0];RANKS.forEach(function(x){if(pct>=x.min)r=x;});return r;}
+function rankName(r){return lang==="ar"?r.ar:r.n;}
+
+/* ============ STATE ============ */
+var lang=localStorage.getItem("crc_lang")||"en";
+var S={nickname:"",best:0,bestPct:0,rank:"",streak:0,lastDaily:"",games:0};
+try{var saved=JSON.parse(localStorage.getItem("crc_state")||"null");if(saved)S=saved;}catch(e){}
+function persist(){localStorage.setItem("crc_state",JSON.stringify(S));localStorage.setItem("crc_lang",lang);}
+function T(k){return STR[lang][k];}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none";},2200);}
+
+/* ============ LANGUAGE ============ */
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=(lang==="ar"?"rtl":"ltr");
+ document.getElementById("langBtn").textContent=(lang==="ar"?"English":"العربية");
+ document.getElementById("brandName").textContent=T("brand");
+ document.getElementById("hTitle").textContent=T("title");
+ document.getElementById("hSub").textContent=T("sub");
+ document.getElementById("lblRank").textContent=T("rank");
+ document.getElementById("lblBest").textContent=T("best");
+ document.getElementById("lblStreak").textContent=T("streak");
+ document.getElementById("lblGames").textContent=T("games");
+ document.getElementById("lblNick").textContent=T("nick");
+ document.getElementById("saveNickBtn").textContent=T("saveNick");
+ document.getElementById("btnPlacement").textContent=T("find");
+ document.getElementById("btnDaily").textContent=T("daily");
+ document.getElementById("btnBoard").textContent=T("board");
+ document.getElementById("btnAbout").textContent=T("about");
+ document.getElementById("hNote").textContent=T("note");
+ document.getElementById("fText").textContent=T("footer");
+ document.getElementById("rDone").textContent=T("done");
+ document.getElementById("btnAgain").textContent=T("again");
+ document.getElementById("btnShare").textContent=T("share");
+ document.getElementById("btnHome1").textContent=T("home");
+ document.getElementById("rBestLbl").textContent=T("bestLbl");
+ document.getElementById("rStreakLbl").textContent=T("streakLbl");
+ document.getElementById("bTitle").textContent=T("board");
+ document.getElementById("thPlayer").textContent=T("player");
+ document.getElementById("thRank").textContent=T("thRank");
+ document.getElementById("thBest").textContent=T("thBest");
+ document.getElementById("bNote").textContent=T("bNote");
+ document.getElementById("ladderTitle").textContent=T("ladder");
+ document.querySelectorAll(".homeLbl").forEach(function(el){el.textContent=(lang==="ar"?"الرئيسية":"Home");});
+ renderHome();renderBoard();
+}
+function toggleLang(){lang=(lang==="ar"?"en":"ar");persist();applyLang();}
+
+/* ============ VIEWS ============ */
+function showView(v){["home","quiz","result","board","about"].forEach(function(x){document.getElementById("view-"+x).classList.toggle("hidden",x!==v);});window.scrollTo(0,0);if(v==="home")renderHome();if(v==="board")renderBoard();}
+function renderHome(){
+ document.getElementById("curRank").textContent=S.rank?(lang==="ar"?(RANKS.find(function(r){return r.n===S.rank;})||{}).ar||S.rank:S.rank):"—";
+ document.getElementById("curBest").textContent=S.games?S.bestPct+"%":"—";
+ document.getElementById("curStreak").textContent=S.streak+" 🔥";
+ document.getElementById("curGames").textContent=S.games;
+ var inp=document.getElementById("nickInput");if(document.activeElement!==inp)inp.value=S.nickname||"";
+ var today=new Date().toDateString();
+ if(S.lastDaily===today)document.getElementById("btnDaily").textContent=T("daily")+" ✓";
+}
+function saveNick(){var v=document.getElementById("nickInput").value.trim();if(!v){toast(T("needNick"));return;}S.nickname=v;persist();toast(T("saved"));renderBoard();}
+function renderBoard(){
+ var body=document.getElementById("boardBody");
+ var name=S.nickname||(lang==="ar"?"أنت":"You");
+ var rankTxt=S.rank?(lang==="ar"?(RANKS.find(function(r){return r.n===S.rank;})||{}).ar||S.rank:S.rank):"—";
+ body.innerHTML='<tr><td class="me">'+escapeHtml(name)+'</td><td>'+escapeHtml(rankTxt)+'</td><td>'+(S.games?S.bestPct+"%":"—")+'</td></tr>';
+ var lad=document.getElementById("ladder");lad.innerHTML="";
+ RANKS.slice().reverse().forEach(function(r){var d=document.createElement("div");d.className="rung"+(S.rank===r.n?" active":"");d.innerHTML="<span>"+(lang==="ar"?r.ar:r.n)+"</span><span>"+r.min+"%+</span>";lad.appendChild(d);});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ============ QUIZ ============ */
+var quiz=[],qi=0,score=0,lastMode="placement",timerId=null,timeLeft=20,answered=false;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startQuiz(mode){
+ lastMode=mode;var pool=Q.map(function(_,i){return i;});
+ if(mode==="daily"){var seed=new Date().getFullYear()*10000+(new Date().getMonth()+1)*100+new Date().getDate();pool.sort(function(a,b){return ((a*9301+seed)%233280)-((b*9301+seed)%233280);});quiz=pool.slice(0,5);}
+ else{quiz=shuffle(pool).slice(0,15);}
+ qi=0;score=0;showView("quiz");renderQ();
+}
+function renderQ(){
+ answered=false;var item=Q[quiz[qi]];
+ document.getElementById("qCount").textContent=T("qof")+" "+(qi+1)+" / "+quiz.length;
+ document.getElementById("progBar").style.width=(qi/quiz.length*100)+"%";
+ var isAr=lang==="ar";
+ document.getElementById("qText").textContent=isAr?item.qa:item.q;
+ var opts=(isAr?item.oa:item.o).map(function(txt,idx){return{txt:txt,idx:idx};});
+ shuffle(opts);
+ var box=document.getElementById("qOpts");box.innerHTML="";
+ opts.forEach(function(o){var b=document.createElement("button");b.className="opt";b.textContent=o.txt;b.onclick=function(){answer(o.idx,b);};box.appendChild(b);});
+ var fb=document.getElementById("qFeedback");fb.className="feedback";fb.textContent="";
+ document.getElementById("btnNext").classList.add("hidden");
+ startTimer(item);
+}
+function startTimer(item){
+ clearInterval(timerId);timeLeft=20;updTimer();
+ timerId=setInterval(function(){timeLeft--;updTimer();if(timeLeft<=0){clearInterval(timerId);if(!answered)answer(-1,null);}},1000);
+}
+function updTimer(){document.getElementById("qTimer").textContent=Math.max(timeLeft,0);document.getElementById("timerBar").style.width=(timeLeft/20*100)+"%";}
+function answer(idx,btn){
+ if(answered)return;answered=true;clearInterval(timerId);
+ var item=Q[quiz[qi]];var isAr=lang==="ar";var ok=idx===item.a;
+ if(ok)score++;
+ var btns=document.querySelectorAll(".opt");
+ btns.forEach(function(b,i){b.disabled=true;});
+ // mark correct/wrong by matching text of correct option
+ var correctTxt=isAr?item.oa[item.a]:item.o[item.a];
+ btns.forEach(function(b){if(b.textContent===correctTxt)b.classList.add("correct");});
+ if(btn&&!ok)btn.classList.add("wrong");
+ var fb=document.getElementById("qFeedback");
+ fb.className="feedback "+(ok?"ok":"no");
+ fb.textContent=(idx===-1?T("timeup")+" ":(ok?T("correct")+" ":T("wrong")+" "))+(isAr?item.ea:item.e);
+ document.getElementById("progBar").style.width=((qi+1)/quiz.length*100)+"%";
+ var nb=document.getElementById("btnNext");nb.textContent=(qi===quiz.length-1?(lang==="ar"?"عرض النتيجة 🏁":"See Result 🏁"):T("next"));nb.classList.remove("hidden");
+}
+function nextQ(){qi++;if(qi>=quiz.length)finish();else renderQ();}
+function quitQuiz(){clearInterval(timerId);showView("home");}
+function finish(){
+ clearInterval(timerId);
+ var pct=Math.round(score/quiz.length*100);var r=rankFor(pct);
+ S.games++;if(pct>S.bestPct){S.bestPct=pct;S.best=score;}S.rank=r.n;
+ if(lastMode==="daily"){var today=new Date().toDateString();if(S.lastDaily!==today){var yest=new Date(Date.now()-86400000).toDateString();S.streak=(S.lastDaily===yest)?S.streak+1:1;S.lastDaily=today;}}
+ persist();
+ document.getElementById("rScore").textContent=score+"/"+quiz.length+" • "+pct+"%";
+ document.getElementById("rRank").textContent=rankName(r);
+ document.getElementById("rMsg").textContent=lang==="ar"?r.msgAr:r.msg;
+ document.getElementById("rStars").textContent=pct>=85?"★★★":pct>=55?"★★☆":pct>=30?"★☆☆":"☆☆☆";
+ document.getElementById("rBest").textContent=S.bestPct+"%";
+ document.getElementById("rStreak").textContent=S.streak+" 🔥";
+ showView("result");
+}
+function shareRank(){
+ var r=RANKS.find(function(x){return x.n===S.rank;})||RANKS[0];
+ var txt=(lang==="ar"?("🏆 رتبتي في تحدي رتبة الكريبتو: "+r.ar+" — نتيجتي "+S.bestPct+"%! سلسلة أيامي: "+S.streak+" 🔥 جرّب واكتشف رتبتك!"):("🏆 My Crypto Rank Challenge rank: "+r.n+" — Best score "+S.bestPct+"%! Streak: "+S.streak+" 🔥 days. Try it and find your rank!"));
+ if(navigator.share){navigator.share({title:"Crypto Rank Challenge",text:txt}).catch(function(){});}
+ else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast(T("copied"));});}
+ else{toast(txt);}
+}
+
+/* ============ PI SDK ============ */
+function onIncompletePaymentFound(payment){/* no payments in this quiz app */}
+try{
+ if(window.Pi){Pi.init({version:"2.0"});
+  Pi.authenticate(["username"],onIncompletePaymentFound).then(function(auth){
+   if(auth&&auth.user&&auth.user.username){document.getElementById("piStatus").textContent=T("hello")+"@"+auth.user.username;if(!S.nickname){S.nickname=auth.user.username;persist();renderHome();}}
+  }).catch(function(){});
+ }
+}catch(e){}
+applyLang();
+</script>
+</body>
+</html>
